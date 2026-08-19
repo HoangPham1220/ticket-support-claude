@@ -58,6 +58,16 @@ Format bắt buộc: `/var/www/html/ticket-support-claude/.claude/skills/ticket-
 - RP đã tồn tại → tự map phản hồi/log mới vào đúng `ISSUE-*`. Giữ nguyên lịch
   sử, chỉ append. Chỉ sửa cấu trúc cũ khi format sai chuẩn hoặc thật sự cần để
   report rõ hơn.
+- RP cũ còn tiêu đề `Phần dành cho Codex` → đổi nhãn sang `Claude`, giữ nguyên
+  nội dung.
+- Issue là **bug** → bắt buộc có block `Reproduce`. Trường `Đã reproduce được`
+  quyết định next action: chưa reproduce thì việc số 1 là reproduce, không phải
+  đoán nguyên nhân.
+- Đã thử >1 hướng mà nguyên nhân chưa xác nhận → bắt buộc có bảng `Giả thuyết`,
+  **giữ cả giả thuyết đã bị loại** kèm bằng chứng loại.
+- Đã sửa file nào → bắt buộc có bảng `Thay đổi đã thực hiện` tới mức hàm/khối,
+  kèm đã verify bằng gì.
+- Issue `Done` từ lượt trước → nén theo luật trong `rp-format.md`.
 - Phản hồi mới sinh vấn đề mới **do khách nêu** → tạo issue ID kế tiếp.
 - Phát hiện chỉ có trên local/tooling → `Internal notes`, không thành issue.
 - Cập nhật lại `Tóm tắt`, `Next actions` và `Trạng thái handoff` mỗi lần.

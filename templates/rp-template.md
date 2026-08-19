@@ -31,6 +31,22 @@
 - Điều đã kiểm tra: 
 - Điều chưa rõ: 
 
+**Giả thuyết:**
+| # | Giả thuyết | Cách kiểm chứng | Kết quả | Trạng thái |
+|---:|---|---|---|---|
+| H1 |  |  |  | `Đang mở` |
+
+**Reproduce:**
+- Đã reproduce được: `Chưa`
+- Môi trường: 
+- Các bước: 
+- Kết quả mong đợi vs thực tế: 
+- Nếu chưa reproduce, thiếu gì: 
+
+**Thay đổi đã thực hiện:**
+| File | Hàm/khối | Thay đổi | Đã verify bằng |
+|---|---|---|---|
+
 **Việc cần làm tiếp:**
 - [ ] 
 

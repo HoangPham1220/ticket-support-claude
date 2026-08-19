@@ -57,6 +57,16 @@ Trả về Markdown đúng cấu trúc dưới đây, không thêm lời dẫn:
 - Đã kiểm tra:
 - Chưa rõ:
 
+### Giả thuyết (kể cả hướng đã bị loại)
+| # | Giả thuyết | Bằng chứng ủng hộ/bác bỏ trong ticket | Trạng thái |
+|---:|---|---|---|
+
+### Reproduce (chỉ với issue là bug)
+- Đã reproduce được: `Có / Chưa / Không tái hiện`
+- Môi trường và các bước khách mô tả:
+- Kết quả mong đợi vs thực tế:
+- Thiếu gì để reproduce:
+
 ### Dữ liệu kèm theo
 | Dữ liệu | Ở conversation nào | Nhãn | Lý do nếu không đọc được | Ảnh hưởng |
 |---|---|---|---|---|
