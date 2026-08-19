@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "SUPPORT_TIMEZONE": "Asia/Ho_Chi_Minh",
+    "SUPPORT_SITE": "ce249b"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(php /var/www/html/ticket-support-claude/bin/read-ticket.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/read-all-open.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/clean-ticket.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/customize.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/kpi-magento.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/kpi-shopify.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/kpi-total.php:*)",
+      "Bash(php -l:*)",
+      "Read(//var/www/html/ce249b/ticket-data/**)",
+      "Read(//var/www/html/ticket-support-claude/**)",
+      "Write(//var/www/html/ce249b/ticket-data/rp/**)",
+      "Edit(//var/www/html/ce249b/ticket-data/rp/**)",
+      "Write(//var/www/html/ce249b/ticket-data/kpi/**)",
+      "Edit(//var/www/html/ce249b/ticket-data/kpi/**)"
+    ],
+    "ask": [
+      "Bash(php /var/www/html/ticket-support-claude/bin/clean-ticket.php)",
+      "Bash(rm:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [
+      "Read(//var/www/html/ticket-support/.freshdesk_api_key)",
+      "Read(//var/www/html/ticket-support-claude/.freshdesk_api_key)",
+      "Read(**/.freshdesk_api_key)",
+      "Read(**/.env)",
+      "Read(//var/www/html/*/app/etc/env.php)",
+      "Edit(//var/www/html/ticket-support/**)",
+      "Write(//var/www/html/ticket-support/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/var/www/html/ticket-support-claude/.claude/hooks/guard.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

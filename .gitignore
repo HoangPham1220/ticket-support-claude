@@ -1,0 +1,5 @@
+.freshdesk_api_key
+config/local.php
+/ticket-data
+.claude/settings.local.json
+.phpunit.cache/
