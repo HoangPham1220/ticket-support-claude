@@ -39,7 +39,19 @@ php /var/www/html/ticket-support-claude/bin/customize.php <create|adopt|activate
 php /var/www/html/ticket-support-claude/bin/kpi-magento.php <month> <steve|tony>
 php /var/www/html/ticket-support-claude/bin/kpi-shopify.php <month> <steve|tony>
 php /var/www/html/ticket-support-claude/bin/kpi-total.php <month> <steve|tony>
+php /var/www/html/ticket-support-claude/bin/kpi-month.php <month> [--only=slug1,slug2]
+php /var/www/html/ticket-support-claude/bin/kpi-site.php [--months=7,8,9] [--refresh]
+php /var/www/html/ticket-support-claude/bin/shift.php <update|status|kpi> [<month> <steve|tony>] [--anchor=YYYY-MM]
 ```
+
+`kpi-month.php` tính cả tháng cho **mọi** Rocket Agent, kéo Freshdesk một lượt
+mỗi group rồi lọc ở local — nhanh hơn hẳn việc lặp `kpi-magento`/`kpi-shopify`
+cho từng người, và không chậm thêm khi số agent tăng. Nó gọi lại đúng hàm tính
+điểm của hai script kia nên công thức không thể lệch.
+
+Danh sách slug agent nằm ở `supportRocketAgents()` trong `config/paths.php`
+(24 giá trị của custom field `rocket_agent`), ghi đè được bằng khoá
+`rocket_agents` trong `config/local.php`.
 
 Mọi script in JSON ra stdout, lỗi ra stderr với exit code khác 0.
 Chi tiết từng CLI: `docs/`.
@@ -52,12 +64,12 @@ Không nhớ luật trong đầu — nạp skill tương ứng trước khi làm
 |---|---|
 | Đồng bộ ticket, tạo/cập nhật RP | `ticket-rp` |
 | Quét toàn bộ ticket Open của agent | `ticket-sweep` |
-| Tính KPI Magento/Shopify/tổng | `ticket-kpi` |
+| Tính KPI Magento/Shopify/tổng, điểm ca trực | `ticket-kpi` |
 | Workspace + symlink module Customize | `magento-customize` |
 | Archive data ticket đã Closed | `ticket-cleanup` |
 
 Slash command tương ứng: `/read-tk`, `/read-all-open`, `/create-rp`,
-`/update-rp`, `/clean-tk`, `/kpi`, `/create-custom`, `/swap`.
+`/update-rp`, `/clean-tk`, `/kpi`, `/update-shift`, `/create-custom`, `/swap`.
 
 ## Luật bất biến
 
@@ -78,6 +90,9 @@ Slash command tương ứng: `/read-tk`, `/read-all-open`, `/create-rp`,
 7. **Không tự tạo unit test** khi vá module ticket support, trừ khi user yêu cầu
    rõ. Ưu tiên `php -l`, coding standard, kiểm tra XML/DI và test thủ công theo
    flow ticket.
+8. **Data lịch trực không tự làm mới.** Chỉ chạy `shift.php update` khi user gõ
+   `update-shift` hoặc đồng ý sau khi được hỏi. Thiếu data thì điểm ca là `0`,
+   không đoán số ca.
 
 ## Chất lượng RP
 

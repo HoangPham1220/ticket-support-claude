@@ -76,19 +76,16 @@ function kpiMagentoMain(array $argv): void
 function parseMonth(?string $value): int
 {
     if ($value === null || !preg_match('/^(0?[1-9]|1[0-2])$/', $value)) {
-        fail('Cú pháp: php bin/kpi-magento.php <month> [steve|tony], month từ 1 đến 12.');
+        fail('Cú pháp: php bin/kpi-magento.php <month> <agent-slug>, month từ 1 đến 12.');
     }
     return (int) $value;
 }
 
 function resolveRocketAgent(string $slug): string
 {
-    $agents = [
-        'steve' => 'Steve (Hoàng)',
-        'tony' => 'Tony (Hữu)',
-    ];
+    $agents = supportRocketAgents();
     if (!isset($agents[$slug])) {
-        fail('Agent không hợp lệ. Chỉ hỗ trợ: steve, tony.');
+        fail('Agent không hợp lệ: ' . $slug . '. Các slug hợp lệ: ' . implode(', ', array_keys($agents)) . '.');
     }
     return $agents[$slug];
 }

@@ -59,7 +59,7 @@ function resolveSupportDataDir(?string $dataDir = null): string
 }
 
 /**
- * @return array{root: string, pdf: string, rp: string, tickets: string, customize: string, kpi: string, state: string}
+ * @return array{root: string, pdf: string, rp: string, tickets: string, customize: string, kpi: string, shift: string, state: string}
  */
 function supportDataPaths(?string $dataDir = null): array
 {
@@ -71,6 +71,7 @@ function supportDataPaths(?string $dataDir = null): array
         'tickets' => $root . '/tickets',
         'customize' => $root . '/customize',
         'kpi' => $root . '/kpi',
+        'shift' => $root . '/shift',
         'state' => $root . '/state',
     ];
 }
@@ -203,7 +204,7 @@ function supportEnvironmentValue(string $name): ?string
 }
 
 /**
- * @param array{root: string, pdf: string, rp: string, tickets: string, customize: string, kpi: string, state: string} $paths
+ * @param array{root: string, pdf: string, rp: string, tickets: string, customize: string, kpi: string, shift: string, state: string} $paths
  */
 function ensureSupportDataLayout(array $paths): void
 {
@@ -218,6 +219,7 @@ function ensureSupportDataLayout(array $paths): void
         $paths['customize'],
         $paths['customize'] . '/done',
         $paths['kpi'],
+        $paths['shift'],
         $paths['state'],
         $paths['state'] . '/sites',
     ];
@@ -227,4 +229,53 @@ function ensureSupportDataLayout(array $paths): void
             throw new RuntimeException('Không thể tạo thư mục ticket data: ' . $directory);
         }
     }
+}
+
+/**
+ * Slug KPI => giá trị custom field `Rocket Agent` trên Freshdesk.
+ *
+ * Danh sách lấy từ `GET /api/v2/ticket_fields` (field `rocket_agent`), giữ đúng
+ * thứ tự Freshdesk trả về. Quy ước slug: phần tên trước dấu ngoặc, bỏ dấu,
+ * viết thường — khớp với 4 slug đã dùng từ trước (`steve`, `tony`, `logan`,
+ * `dat`) nên không phá tên file KPI cũ.
+ *
+ * Ghi đè hoặc bổ sung bằng khoá `rocket_agents` trong config/local.php.
+ *
+ * @return array<string, string>
+ */
+function supportRocketAgents(): array
+{
+    $defaults = [
+        'nghia' => 'Nghĩa (Karlis)',
+        'logan' => 'Logan (An)',
+        'steve' => 'Steve (Hoàng)',
+        'tony' => 'Tony (Hữu)',
+        'cs-team' => 'CS Team',
+        'tram' => 'Trâm (Anna)',
+        'chuc' => 'Chức (Neil)',
+        'ha' => 'Hà (Elle)',
+        'brian' => 'Brian',
+        'nga' => 'Nga (Summer)',
+        'jacker' => 'Jacker',
+        'linh' => 'Linh (Luna)',
+        'thai' => 'Thai (Eric)',
+        'dev' => 'Dev',
+        'trung' => 'Trung (Prime)',
+        'dung' => 'Dũng (Hank)',
+        'nam' => 'Nam (Masu)',
+        'phu' => 'Phú (Onesh)',
+        'chien' => 'Chiến(Lee)',
+        'quang' => 'Quang (Ares)',
+        'hieu' => 'Hiếu (Titan)',
+        'dat' => 'Đạt (Ace)',
+        'nhat' => 'Nhật (Dom)',
+        'giap' => 'Giáp (Shox)',
+    ];
+
+    $configured = supportLocalConfig()['rocket_agents'] ?? [];
+    if (!is_array($configured) || $configured === []) {
+        return $defaults;
+    }
+
+    return array_merge($defaults, array_map(static fn($v): string => trim((string) $v), $configured));
 }

@@ -71,19 +71,16 @@ function kpiShopifyMain(array $argv): void
 function kpiShopifyMonth(?string $value): int
 {
     if ($value === null || !preg_match('/^(0?[1-9]|1[0-2])$/', $value)) {
-        kpiShopifyFail('Cú pháp: php bin/kpi-shopify.php <month> [steve|tony], month từ 1 đến 12.');
+        kpiShopifyFail('Cú pháp: php bin/kpi-shopify.php <month> <agent-slug>, month từ 1 đến 12.');
     }
     return (int) $value;
 }
 
 function kpiShopifyAgent(string $slug): string
 {
-    $agents = [
-        'steve' => 'Steve (Hoàng)',
-        'tony' => 'Tony (Hữu)',
-    ];
+    $agents = supportRocketAgents();
     if (!isset($agents[$slug])) {
-        kpiShopifyFail('Agent không hợp lệ. Chỉ hỗ trợ: steve, tony.');
+        kpiShopifyFail('Agent không hợp lệ: ' . $slug . '. Các slug hợp lệ: ' . implode(', ', array_keys($agents)) . '.');
     }
     return $agents[$slug];
 }
