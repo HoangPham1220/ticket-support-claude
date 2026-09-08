@@ -1,6 +1,6 @@
 ---
 name: ticket-kpi
-description: Tính KPI ticket Freshdesk theo tháng cho Rocket Agent steve hoặc tony, xuất CSV và RP. Dùng khi user gõ kpi-<month>-<agent>, kpi-magento-<month>-<agent>, kpi-shopify-<month>-<agent>, hoặc yêu cầu "tính KPI tháng X".
+description: Tính KPI ticket Freshdesk theo tháng cho Rocket Agent steve hoặc tony, cộng điểm ca trực từ sheet phân ca, xuất CSV và RP. Dùng khi user gõ kpi-<month>-<agent>, kpi-magento-<month>-<agent>, kpi-shopify-<month>-<agent>, update-shift, hoặc yêu cầu "tính KPI tháng X", "cập nhật lịch trực".
 ---
 
 # KPI ticket
@@ -15,6 +15,7 @@ chạy thành công.
 | `^kpi-magento-(0?[1-9]\|1[0-2])-(steve\|tony)$` | `php /var/www/html/ticket-support-claude/bin/kpi-magento.php <month> <agent>` |
 | `^kpi-shopify-(0?[1-9]\|1[0-2])-(steve\|tony)$` | `php /var/www/html/ticket-support-claude/bin/kpi-shopify.php <month> <agent>` |
 | `^kpi-(0?[1-9]\|1[0-2])-(steve\|tony)$` | `php /var/www/html/ticket-support-claude/bin/kpi-total.php <month> <agent>` |
+| `^update-shift$` | `php /var/www/html/ticket-support-claude/bin/shift.php update` |
 
 `<month>` là tháng trong **năm hiện tại**. Chuẩn hoá `08` → `8` khi truyền tham
 số; thư mục và tên file dùng `MM` hai chữ số.
@@ -28,7 +29,33 @@ Slug → Rocket Agent: `steve` = `Steve (Hoàng)`, `tony` = `Tony (Hữu)`.
 - **Không** dùng `responder_id`, Freshdesk Agent hay người gửi reply để thay cho
   trường `Rocket Agent`.
 
-Chi tiết tính điểm: `/var/www/html/ticket-support-claude/.claude/skills/ticket-kpi/references/magento.md`, `/var/www/html/ticket-support-claude/.claude/skills/ticket-kpi/references/shopify.md`.
+Chi tiết tính điểm: `/var/www/html/ticket-support-claude/.claude/skills/ticket-kpi/references/magento.md`, `/var/www/html/ticket-support-claude/.claude/skills/ticket-kpi/references/shopify.md`, `/var/www/html/ticket-support-claude/.claude/skills/ticket-kpi/references/shift.md`.
+
+## Lịch trực và điểm ca
+
+Ngoài ticket, KPI còn cộng điểm ca trực: **ca tối T2–T6 = 150**, **ca cuối
+tuần T7/CN = 300**, **ca ngày lễ = 600**. Ngày lễ được xét trước nên lễ rơi vào
+T7/CN vẫn ăn giá lễ. Chi tiết công thức: `references/shift.md`.
+
+Data ca lấy từ tab `Bảng phân ca` của Google Sheet, snapshot xuống
+`/var/www/html/ce249b/ticket-data/shift/shift.json` gồm đúng ba tháng: tháng
+trước, tháng hiện tại, tháng sau.
+
+| Lệnh | Việc |
+|---|---|
+| `php .../bin/shift.php update [--anchor=YYYY-MM]` | Kéo lại sheet, ghi đè file |
+| `php .../bin/shift.php status` | Xem đã lưu tháng nào, có cần update không |
+| `php .../bin/shift.php kpi <month> [agent]` | Điểm ca của một tháng, đọc file, không gọi mạng |
+
+**Luật cập nhật — data không tự làm mới:**
+
+1. Chỉ chạy `update` khi user gõ `update-shift` / `/update-shift`, hoặc khi user
+   đồng ý sau khi được hỏi.
+2. Trước khi tính KPI tổng, chạy `shift.php status`. `needs_update = true` thì
+   **hỏi user** có muốn chạy `update-shift` không, rồi mới làm tiếp. Không tự ý
+   gọi mạng.
+3. User từ chối update thì vẫn tính KPI ticket bình thường, ghi rõ điểm ca là
+   `0` vì thiếu data — không đoán số ca.
 
 ## Output
 
@@ -56,11 +83,16 @@ tế trong phạm vi RP.
 
 ## Lệnh tổng hợp `kpi-<month>-<agent>`
 
-`kpi-total.php` chạy cả hai script rồi cộng. Với lệnh này **không in bảng chi
-tiết**, chỉ trả:
+`kpi-total.php` chạy cả hai script, cộng điểm ticket rồi cộng tiếp điểm ca đọc
+từ `shift.json`. Với lệnh này **không in bảng chi tiết**, chỉ trả:
 
 - Tổng point Magento
 - Tổng point Shopify
-- Tổng point cộng chung
+- `ticket_points` = Magento + Shopify
+- `shift_points` kèm số ca tối và số ca cuối tuần
+- `total_points` = `ticket_points` + `shift_points`
 - Số ticket mỗi nền tảng
 - Link RP Magento và Shopify đã tạo/cập nhật
+
+`shift.status` khác `ok` thì nói rõ điểm ca đang là `0` do thiếu data tháng đó,
+và hỏi user có chạy `update-shift` không.

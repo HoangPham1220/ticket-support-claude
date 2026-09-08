@@ -18,6 +18,8 @@ với nhau:
 | `clean-ticket.php` | Archive data ticket Closed | [clean-ticket.md](clean-ticket.md) |
 | `customize.php` | Quản lý workspace và symlink theo site | [customize.md](customize.md) |
 | `kpi-magento.php` / `kpi-shopify.php` / `kpi-total.php` | Tính KPI theo tháng | skill `ticket-kpi` |
+| `shift.php` | Snapshot lịch trực 3 tháng và tính điểm ca | [shift.md](shift.md) |
+| `kpi-site.php` | Dựng trang KPI tĩnh nhiều tháng | [kpi-site.md](kpi-site.md) |
 
 ## Lớp Claude
 
@@ -42,7 +44,8 @@ với nhau:
 - `supportSiteStateFile()`
 
 Data precedence: `--data-dir` → `SUPPORT_DATA_DIR` → `config/local.php:data_dir`
-→ `<tool-root>/data`.
+→ `<tool-root>/data`. Thư mục con gồm `pdf`, `rp`, `tickets`, `customize`,
+`kpi`, `shift`, `state`.
 
 Magento precedence: `--magento-root` / `SUPPORT_MAGENTO_ROOT` → `--site` /
 `SUPPORT_SITE` → `config/local.php:default_site`.

@@ -13,6 +13,7 @@
       "Bash(php /var/www/html/ticket-support-claude/bin/kpi-magento.php:*)",
       "Bash(php /var/www/html/ticket-support-claude/bin/kpi-shopify.php:*)",
       "Bash(php /var/www/html/ticket-support-claude/bin/kpi-total.php:*)",
+      "Bash(php /var/www/html/ticket-support-claude/bin/shift.php:*)",
       "Bash(php -l:*)",
       "Read(//var/www/html/ce249b/ticket-data/**)",
       "Read(//var/www/html/ticket-support-claude/**)",

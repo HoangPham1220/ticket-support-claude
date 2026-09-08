@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/paths.php';
+require_once __DIR__ . '/shift.php';
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     kpiTotalMain($argv);
@@ -16,8 +17,8 @@ function kpiTotalMain(array $argv): void
         fwrite(STDERR, "Cú pháp: php bin/kpi-total.php <month> [steve|tony], month từ 1 đến 12.\n");
         exit(1);
     }
-    if (!in_array($agent, ['steve', 'tony'], true)) {
-        fwrite(STDERR, "Agent không hợp lệ. Chỉ hỗ trợ: steve, tony.\n");
+    if (!in_array($agent, ['steve', 'tony', 'logan', 'dat'], true)) {
+        fwrite(STDERR, "Agent không hợp lệ. Chỉ hỗ trợ: steve, tony, logan, dat.\n");
         exit(1);
     }
     $toolRoot = supportToolRoot();
@@ -35,14 +36,33 @@ function kpiTotalMain(array $argv): void
         }
         $results[$name] = $result;
     }
+    $ticketPoints = $results['magento']['total_points'] + $results['shopify']['total_points'];
+    $shift = kpiShiftPoints(
+        kpiShiftLoadStore(),
+        kpiShiftMonthKeyForKpi((int) $month),
+        kpiShiftPersonForAgent($agent)
+    );
     echo json_encode([
         'status' => 'success',
         'scope' => $results['magento']['scope'],
         'magento_points' => $results['magento']['total_points'],
         'shopify_points' => $results['shopify']['total_points'],
-        'total_points' => $results['magento']['total_points'] + $results['shopify']['total_points'],
+        'ticket_points' => $ticketPoints,
+        'shift_points' => $shift['points'],
+        'total_points' => $ticketPoints + $shift['points'],
         'magento_tickets' => $results['magento']['tickets'],
         'shopify_tickets' => $results['shopify']['tickets'],
+        'shift' => [
+            'status' => $shift['status'],
+            'month' => $shift['month'],
+            'person' => $shift['person'],
+            'evening_shifts' => $shift['evening_shifts'],
+            'weekend_shifts' => $shift['weekend_shifts'],
+            'holiday_shifts' => $shift['holiday_shifts'],
+            'evening_points' => $shift['evening_points'],
+            'weekend_points' => $shift['weekend_points'],
+            'holiday_points' => $shift['holiday_points'],
+        ],
         'magento_report' => $results['magento']['report'],
         'shopify_report' => $results['shopify']['report'],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION) . PHP_EOL;
